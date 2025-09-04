@@ -56,12 +56,19 @@ router.post("/signup",async (req,res)=>{
 router.post("/signin",async(req,res)=>{
     console.log("inside signin router");
     const signinRes = signinBody.safeParse(req.body);
+    //   const { success } = signinBody.safeParse(req.body) // now instead of getting the entire object , we can simply get the success key with the help of object destructuring.
     console.log("signinRes",signinRes);
     
     if(!signinRes.success){
         return res.status(411).json({msg:"input validations are failed"})
     }
     const existingUser =await User.findOne({username:req.body.username});
+
+    // const user = await User.findOne({
+    //     username: req.body.username,
+    //     password: req.body.password
+    // }); // instead of sending only username , we can also send the pwd also . so that pwd verification will also be done.
+
     console.log("existingUser",existingUser);
     
     if(!existingUser){
@@ -72,6 +79,7 @@ router.post("/signin",async(req,res)=>{
     }
     const userId = existingUser._id;
     const token = jwt.sign({userId},JWT_SECRET);
+    // const token = jwt.sign({userId: user._id}, JWT_SECRET); // better solution : when the ui decode the token then just they will se an id  , so to make them understand it as a userId we should make it in key value pair and then generate the token
     return res.status(200).json({msg:"loggein successfully",token})
 })
 
