@@ -1,4 +1,4 @@
-const mongoose= require("mongoose");
+const mongoose= require("mongoose");// you can also directly inport the model , schema values so that we can directly use schema , model instead of mongoose.model , mongoose.schema
 
 mongoose.connect("mongodb+srv://abhinavgoudbattula:Abhidb%401234@cluster0.pvsf8s1.mongodb.net/paytm")
 const userSchema = mongoose.Schema({
@@ -25,6 +25,22 @@ const userSchema = mongoose.Schema({
 
 const User = mongoose.model("User",userSchema);
 
+//----------
+const accountSchema = mongoose.Schema({
+    userId:{
+        required:true,
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'User'// we need to mention the collection or table name, its like foreign key
+    },
+    balance:{
+        required:true,
+        type:Number
+    }
+})
+
+const Account = mongoose.model("Account",accountSchema)
+
 module.exports = {
-    User
+    User,
+    Account
 }

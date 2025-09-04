@@ -3,11 +3,12 @@ const {JWT_SECRET} = require('./config');
 
 const authMiddleware = (req,res,next) =>{
     const token = req.headers.authorization;
+    console.log("inside auth middle ware , token--->",token);
     if(!token){
         return res.status(401).json({message:"Authorization token missing"});
     }
     try{
-        const decoded = jwt.verify(token, 'JWT_SECRET');
+        const decoded = jwt.verify(token, JWT_SECRET);
         req.userId = decoded.userId;
         next();
     }catch(err){

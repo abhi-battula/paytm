@@ -1,6 +1,6 @@
 const express = require('express');
 const zod = require('zod');
-const {User} = require("../db")
+const {User,Account} = require("../db")
 const jwt = require("jsonwebtoken")
 const {JWT_SECRET} = require("../config")
 const {authMiddleware} = require("../middleware");
@@ -48,6 +48,10 @@ router.post("/signup",async (req,res)=>{
     
     const userId = user._id;
     const token = jwt.sign({userId},JWT_SECRET);
+    Account.create({
+        userId,
+        balance:Math.floor(Math.random()*10000)+1
+    })
     return res.status(200).json({
         msg:"user crearted successfully",
         token:token
@@ -79,8 +83,8 @@ router.post("/signin",async(req,res)=>{
         return res.status(411).json({msg:"your password is wrong , please try again"})
     }
     const userId = existingUser._id;
-    const token = jwt.sign({userId},JWT_SECRET);
-    // const token = jwt.sign({userId: user._id}, JWT_SECRET); // better solution : when the ui decode the token then just they will se an id  , so to make them understand it as a userId we should make it in key value pair and then generate the token
+     const token = jwt.sign({userId},JWT_SECRET);
+    //const token = jwt.sign({userId: existingUser._id}, JWT_SECRET); // better solution : when the ui decode the token then just they will se an id  , so to make them understand it as a userId we should make it in key value pair and then generate the token
     return res.status(200).json({msg:"loggein successfully",token})
 })
 
@@ -120,6 +124,36 @@ router.put("/",authMiddleware,async(req,res)=>{
 //     res.json({
 //         message: "Updated successfully"
 //     })
+})
+
+router.get("/bulk",authMiddleware,async (req,res)=>{
+    console.log("inside get bulk api and req is -->",req.body);
+    
+    const name = req.query.filter;
+    console.log("name", name);
+    
+    const users = await User.find({
+        $or:[
+            {
+                firstName:{"$regex":name,}
+            },
+            {
+                lastName:{"$regex":name, "$options": 'i'}
+            }
+        ]
+    })
+    console.log("users-->",users);
+    
+
+    res.status(200).json({
+        users:users.map(user=>({
+            username:user.username,
+            firstName:user.firstName,
+            lastName:user.lastName,
+            userId:user._id
+        }))
+    })
+
 })
 
 module.exports = router;
