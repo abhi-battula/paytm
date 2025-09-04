@@ -3,6 +3,7 @@ const zod = require('zod');
 const {User} = require("../db")
 const jwt = require("jsonwebtoken")
 const {JWT_SECRET} = require("../config")
+const {authMiddleware} = require("../middleware");
 const signupBody = zod.object({
     username:zod.string().email(),
     password: zod.string().min(8),
@@ -81,6 +82,44 @@ router.post("/signin",async(req,res)=>{
     const token = jwt.sign({userId},JWT_SECRET);
     // const token = jwt.sign({userId: user._id}, JWT_SECRET); // better solution : when the ui decode the token then just they will se an id  , so to make them understand it as a userId we should make it in key value pair and then generate the token
     return res.status(200).json({msg:"loggein successfully",token})
+})
+
+router.put("/",authMiddleware,async(req,res)=>{
+    const {userId,username,password,firstName,lastName} = req.body;
+    const existingUser = await User.findOne({_id:userId})
+
+    await User.findByIdAndUpdate(userId,{username:username||existingUser.username, password:password||existingUser.password, firstName:firstName||existingUser.firstName, lastName:lastName||existingUser.lastName}, {new:true},(err,updatedUser)=>{
+        if(err){
+            return res.status(500).json({msg:"error in updating the user"})
+        }
+        return res.status(200).json({msg:"user updated successfully",user:updatedUser})
+        // new: true option makes it return the updated document.
+        // Without it, it returns the original document before the update.
+    })
+
+
+
+
+
+//     const updateBody = zod.object({
+// 	password: zod.string().optional(),
+//     firstName: zod.string().optional(),
+//     lastName: zod.string().optional(),
+// })
+
+// router.put("/", authMiddleware, async (req, res) => {
+//     const { success } = updateBody.safeParse(req.body)
+//     if (!success) {
+//         res.status(411).json({
+//             message: "Error while updating information"
+//         })
+//     }
+
+// 		await User.updateOne({ _id: req.userId }, req.body);
+	
+//     res.json({
+//         message: "Updated successfully"
+//     })
 })
 
 module.exports = router;
