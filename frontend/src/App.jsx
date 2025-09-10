@@ -7,8 +7,7 @@ import{BrowserRouter,Routes,Route} from "react-router-dom"
 function App() {
 
   return (
-    <div>
-      <div className="bg-blue-500">Hellow from app</div>
+    <div className="bg-gray-600	min-h-screen">
         <BrowserRouter>
           <Routes>
             <Route path="/signup" element={<Signup></Signup>}></Route>

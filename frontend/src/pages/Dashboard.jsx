@@ -1,10 +1,12 @@
-
+import Appbar from "../components/Appbar";
+import Balence from "../components/Balence";
 function Dashboard(){
 
     return(
-        <>
-            <div>from Dashboard page</div>
-        </>
+        <div>
+            <Appbar />
+            <Balence />
+        </div>
     );
 }
 
