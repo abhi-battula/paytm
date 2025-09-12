@@ -1,8 +1,8 @@
-function AuthInput({lable,placeHolder,type}){
+function AuthInput({lable,placeHolder,type,onChangees}){
     return(
         <div className="p-1 mt-2">
             <div>{lable}</div>
-            <input type={type} placeholder={placeHolder} className="border-2 rounded-md p-1 w-full mt-1"/>
+            <input onChange={onChangees} type={type} placeholder={placeHolder} className="border-2 rounded-md p-1 w-full mt-1"/>
         </div>
     )
 }
